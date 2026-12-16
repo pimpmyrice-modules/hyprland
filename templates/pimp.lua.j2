@@ -62,13 +62,13 @@ if hl.plugin.hyprbars then
         },
     })
 
-    {% for color, action in [(destructive.bg, "kill"), (secondary.bg.adjusted(sat="-5", val="-5"), "fullscreen"), (secondary.bg, "float")] %}
+    {% for color, call in [(destructive.bg, "close()"), (secondary.bg.adjusted(sat="-5", val="-5"), "fullscreen()"), (secondary.bg, "float({ action = 'toggle' })")] %}
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb({{color.nohash}})",
         fg_color = "rgb({{normal.fg.nohash}})",
         size = {{font.normal.size + 5}},
         icon = "",
-        action = 'hyprctl dispatch "hl.dsp.window.{{action}}()"',
+        action = "hyprctl dispatch \"hl.dsp.window.{{call}}\"",
     })
     {% endfor %}
 
