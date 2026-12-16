@@ -1,0 +1,82 @@
+hl.config({
+    general = {
+        gaps_in = {{gaps.inner}},
+        gaps_out = {{gaps.outer}},
+        border_size = {{border.width}},
+        col = {
+            active_border = "rgba({{border.active.nohasha}})",
+            inactive_border = "rgba({{border.inactive.nohasha}})",
+        },
+    },
+    decoration = {
+        active_opacity = {{opacity.active}},
+        inactive_opacity = {{opacity.inactive}},
+        rounding = {{border.radius}},
+        blur = {
+            enabled = {{ "true" if blur.enabled else "false" }},
+            size = {{blur.strength}},
+            passes = {{blur.passes}},
+            ignore_opacity = true,
+            new_optimizations = true,
+        },
+        shadow = {
+            enabled = {{ "true" if shadow.enabled else "false" }},
+            range = {{shadow.spread}},
+            offset = "{{shadow.offset}} {{shadow.offset}}",
+            render_power = {{ ((4 - (shadow.blur / 5)) | int) if shadow.blur > 0 else 4 }},
+            sharp = {{ "true" if shadow.blur == 0 else "false" }},
+            color = "rgba({{shadow.color}}, {{shadow.opacity}})",
+        },
+    },
+})
+
+{% if animations.enabled %}
+-- a style can pick it with `animations: {style: overshot}`
+hl.curve("overshot", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.2} } })
+
+{% for leaf in ["windows", "windowsOut", "border", "fade", "workspaces"] %}
+hl.animation({ leaf = "{{leaf}}", enabled = true, speed = {{animations.speed}}, bezier = "{{animations.style}}" })
+{% endfor %}
+{% else %}
+hl.animation({ leaf = "global", enabled = false })
+{% endif %}
+
+-- hyprbars, when the plugin is loaded
+if hl.plugin.hyprbars then
+    hl.config({
+        plugin = {
+            hyprbars = {
+                bar_height = {{ ([padding.y, 14] | max) + font.normal.size if titlebar.enabled else 0 }},
+                bar_text_font = "{{font.normal.family}}",
+                bar_text_size = {{font.normal.size}},
+                bar_color = "rgb({{titlebar.inactive.bg.nohash}})",
+                col = { text = "rgb({{titlebar.inactive.fg.nohash}})" },
+                bar_padding = {{ (border.width + (border.radius * 0.67)) | int }},
+                bar_button_padding = 10,
+                bar_part_of_window = true,
+                bar_precedence_over_border = true,
+                bar_title_enabled = true,
+                bar_text_align = "center",
+                bar_buttons_alignment = "right",
+            },
+        },
+    })
+
+    {% for color, call in [(destructive.bg, "close()"), (secondary.bg.adjusted(sat="-5", val="-5"), "fullscreen()"), (secondary.bg, "float({ action = 'toggle' })")] %}
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb({{color.nohash}})",
+        fg_color = "rgb({{normal.fg.nohash}})",
+        size = {{font.normal.size + 5}},
+        icon = "",
+        action = "hyprctl dispatch \"hl.dsp.window.{{call}}\"",
+    })
+    {% endfor %}
+
+    hl.window_rule({
+        match = { focus = "1" },
+        ["hyprbars:bar_color"] = "rgb({{titlebar.active.bg.nohash}})",
+        ["hyprbars:title_color"] = "rgb({{titlebar.active.fg.nohash}})",
+    })
+end
+
+hl.exec_cmd('hyprctl setcursor "{{cursor.name}}" {{cursor.size}}')

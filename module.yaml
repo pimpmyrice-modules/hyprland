@@ -5,4 +5,4 @@ os:
 on_events:
     theme_apply:
     -   action: file
-        target: '{{CONFIG_DIR}}/hypr/pimp.conf'
+        target: '{{CONFIG_DIR}}/hypr/pimp.lua'
